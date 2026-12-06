@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1a0f2e">
+<title>🎁 Amigo Secreto - Tragamonedas</title>
+<style>
+  :root { --row: 86px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(135deg, #1a0f2e 0%, #3d1d4e 50%, #14321f 100%);
+    background-attachment: fixed; min-height: 100vh; color: #fff;
+    display: flex; justify-content: center; padding: 16px;
+  }
+  .container { width: 100%; max-width: 560px; }
+  .card { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 20px; padding: 24px 20px; margin-top: 20px; backdrop-filter: blur(8px); }
+  h1 { font-size: 1.6rem; text-align: center; margin-bottom: 4px; }
+  h2 { font-size: 1.25rem; margin-bottom: 14px; }
+  .subtitle { text-align: center; color: #ffd166; margin-bottom: 18px; font-size: 0.95rem; }
+  .btn { display: block; width: 100%; padding: 14px; margin-top: 12px; border: none; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: transform .1s; color: #fff; font-family: inherit; }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-primary { background: linear-gradient(135deg, #e63946, #c1121f); }
+  .btn-secondary { background: rgba(255,255,255,0.15); }
+  .btn-green { background: linear-gradient(135deg, #2a9d5c, #1d7a46); }
+  .btn-small { width: auto; padding: 8px 14px; font-size: 0.85rem; display: inline-block; margin-top: 0; }
+  input[type=text], input[type=password], input[type=number] { width: 100%; padding: 12px; margin: 6px 0; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,0,0.3); color: #fff; font-size: 1rem; }
+  input::placeholder { color: rgba(255,255,255,0.45); }
+  .name-row { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+  .name-row input { flex: 1; }
+  .remove-btn { background: rgba(230,57,70,0.25); color: #ff8a8a; border: none; border-radius: 8px; width: 38px; height: 44px; font-size: 1.1rem; cursor: pointer; flex-shrink: 0; }
+  .hint { font-size: 0.85rem; color: rgba(255,255,255,0.6); margin: 8px 0; }
+  .error { color: #ff8a8a; font-size: 0.95rem; font-weight: 600; margin-top: 10px; min-height: 1.2em; }
+  .error:not(:empty) { background: rgba(230,57,70,0.18); border-radius: 10px; padding: 10px 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { padding: 8px 5px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.12); vertical-align: middle; }
+  th { color: #ffd166; font-size: .78rem; }
+  td small { display: block; color: rgba(255,255,255,.55); }
+  select { padding: 8px; border-radius: 8px; width: 100%; background: rgba(0,0,0,0.4); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+  select:disabled { opacity: .5; }
+  .player-item { display: flex; align-items: center; gap: 12px; padding: 12px; margin: 6px 0; background: rgba(255,255,255,0.07); border-radius: 12px; cursor: pointer; border: 2px solid transparent; }
+  .player-item.selected { border-color: #ffd166; background: rgba(255,209,102,0.12); }
+  .player-item .check { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.5); display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+  .player-item.selected .check { background: #ffd166; color: #1a0f2e; border-color: #ffd166; }
+  .code-badge { font-family: monospace; font-size: 1.05rem; letter-spacing: 2px; color: #ffd166; }
+  .icon-btn { background: rgba(255,255,255,.1); border: none; border-radius: 8px; padding: 6px 8px; cursor: pointer; font-size: .95rem; color: #fff; }
+  .icon-btn:hover { background: rgba(255,255,255,.2); }
+  .hidden { display: none !important; }
+  .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .link-back { background: none; border: none; color: rgba(255,255,255,0.6); cursor: pointer; font-size: 0.85rem; text-decoration: underline; }
+  .badge { display: inline-block; font-size: .72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.12); }
+  .badge.ok { background: rgba(42,157,92,.35); color: #8df0b9; }
+  .spinner { width: 24px; height: 24px; border: 3px solid rgba(255,255,255,.2); border-top-color: #ffd166; border-radius: 50%; animation: rot .8s linear infinite; margin: 24px auto; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #2b1b45; border: 1px solid rgba(255,255,255,.2); padding: 12px 18px; border-radius: 12px; font-size: .9rem; z-index: 80; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+
+  /* ---- Tragamonedas ---- */
+  .machine { background: linear-gradient(180deg, #8a1c1c, #3f0808); border: 4px solid #ffd166; border-radius: 26px; padding: 16px 10px; margin-top: 18px; box-shadow: 0 0 0 3px #b8860b, 0 12px 34px rgba(0,0,0,.6), 0 0 30px rgba(255,209,102,.25); position: relative; }
+  .machine-title { text-align: center; color: #ffd166; font-weight: 900; font-size: 1.3rem; letter-spacing: 3px; margin-bottom: 10px; text-shadow: 0 2px 0 #7a4b00, 0 0 14px rgba(255,209,102,.6); }
+  .lights { display: flex; justify-content: space-between; padding: 0 8px; margin-bottom: 12px; }
+  .lights i { width: 10px; height: 10px; border-radius: 50%; background: #ffd166; box-shadow: 0 0 8px #ffd166; animation: blink 1s infinite alternate; }
+  .lights i:nth-child(even) { animation-delay: .5s; background: #ff5d73; box-shadow: 0 0 8px #ff5d73; }
+  @keyframes blink { from { opacity: 1; } to { opacity: .25; } }
+  .reels-wrap { position: relative; }
+  .reels { display: flex; gap: 6px; justify-content: center; background: #2a1405; padding: 6px; border-radius: 16px; border: 3px solid #ffd166; }
+  .reel-window { flex: 1; min-width: 0; height: calc(var(--row) * 3); background: linear-gradient(180deg, #0e6a8c, #073049); border-radius: 10px; overflow: hidden; position: relative; box-shadow: inset 0 0 14px rgba(0,0,0,.6); }
+  .reel-window::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: 10px; background: linear-gradient(180deg, rgba(0,0,0,.45), transparent 28%, transparent 72%, rgba(0,0,0,.45)); }
+  .reel-strip { position: absolute; left: 0; top: 0; width: 100%; will-change: transform; }
+  .cell { height: var(--row); display: flex; align-items: center; justify-content: center; padding: 6px 4px; }
+  .cell span { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 14px; font-weight: 900; font-size: clamp(1rem, 4.8vw, 1.45rem); line-height: 1.05; text-align: center; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.6); word-break: break-word; padding: 0 3px; border: 2px solid rgba(255,255,255,.6); box-shadow: inset 0 2px 0 rgba(255,255,255,.35), inset 0 -3px 0 rgba(0,0,0,.25), 0 2px 4px rgba(0,0,0,.4); }
+  .cell span.l { font-size: clamp(.8rem, 3.6vw, 1.1rem); }
+  .payline { position: absolute; left: 6px; right: 6px; height: 3px; z-index: 3; pointer-events: none; top: calc(9px + var(--row) * 1.5); margin-top: -1.5px; background: #ff3b3b; box-shadow: 0 0 8px #ff3b3b; }
+  .mid-band { position: absolute; left: 9px; right: 9px; z-index: 2; pointer-events: none; top: calc(9px + var(--row)); height: var(--row); border: 3px solid rgba(255,209,102,.9); border-radius: 12px; }
+  .machine.winning .mid-band { animation: glow .45s infinite alternate; }
+  @keyframes glow { from { box-shadow: 0 0 6px #ffd166; } to { box-shadow: 0 0 26px 6px #ffd166; border-color: #fff; } }
+  .pay-badge { position: absolute; top: calc(9px + var(--row) * 1.5); transform: translateY(-50%); background: linear-gradient(#ff6fb5, #d6197a); color: #fff; font-size: .55rem; font-weight: 900; line-height: 1.05; text-align: center; padding: 4px 5px; border-radius: 6px; border: 2px solid #ffd166; z-index: 4; letter-spacing: .5px; }
+  .plays-counter { text-align: center; margin-top: 14px; color: rgba(255,255,255,.9); font-size: .95rem; }
+
+  /* ---- Premio ---- */
+  .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(10,5,20,.92); display: none; align-items: center; justify-content: center; padding: 20px; }
+  .overlay.show { display: flex; }
+  .jackpot-box { background: linear-gradient(160deg, #2a9d5c, #14532d); border: 3px solid #ffd166; border-radius: 24px; padding: 34px 26px; text-align: center; max-width: 420px; width: 100%; animation: pop .5s ease; }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .jackpot-title { font-size: 1rem; letter-spacing: 3px; color: #ffd166; margin-bottom: 10px; }
+  .jackpot-name { font-size: 2.6rem; font-weight: 900; margin: 10px 0 20px; word-break: break-word; padding: 12px 16px; border-radius: 18px; border: 3px solid rgba(255,255,255,.7); text-shadow: 0 2px 4px rgba(0,0,0,.5); }
+  .confetti { position: fixed; top: -10px; font-size: 1.4rem; z-index: 60; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); opacity: .4; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ===== INICIO ===== -->
+  <div id="view-home" class="card view">
+    <h1>🎰 Amigo Secreto</h1>
+    <p class="subtitle">Descubre a tu amigo secreto jugando la tragamonedas</p>
+    <div id="home-body"><div class="spinner"></div></div>
+  </div>
+
+  <!-- ===== LOGIN ANFITRIÓN ===== -->
+  <div id="view-hostlogin" class="card view hidden">
+    <div class="topbar"><button class="link-back" onclick="goHome()">← Volver</button></div>
+    <h2>🎩 Acceso del anfitrión</h2>
+    <p class="hint">Escribe tu código de 6 dígitos.</p>
+    <input type="password" id="host-code" placeholder="Código de 6 dígitos" maxlength="6" inputmode="numeric" autocomplete="off" onkeydown="if(event.key==='Enter')hostLogin()">
+    <p class="error" id="hostlogin-error"></p>
+    <button class="btn btn-primary" id="btn-hostlogin" onclick="hostLogin()">Entrar</button>
+  </div>
+
+  <!-- ===== NUEVO SORTEO ===== -->
+  <div id="view-setup" class="card view hidden">
+    <div class="topbar"><button class="link-back" onclick="goHome()">← Salir</button></div>
+    <h2>1️⃣ Crear sorteo</h2>
+    <p class="hint">Nombre del sorteo (opcional)</p>
+    <input type="text" id="raffle-name" maxlength="40" placeholder="Ej. Navidad 2026 · Familia">
+    <p class="hint">Participantes (mínimo 5). Escribe cada nombre en su casilla.</p>
+    <div id="name-inputs"></div>
+    <button class="btn btn-secondary" onclick="addNameInput()">➕ Agregar otra casilla</button>
+    <p class="error" id="setup-error"></p>
+    <button class="btn btn-primary" id="btn-create" onclick="createRaffle()">🎲 Crear sorteo</button>
+  </div>
+
+  <!-- ===== PANEL ANFITRIÓN ===== -->
+  <div id="view-host" class="card view hidden">
+    <div class="topbar"><button class="link-back" onclick="goHome()">← Inicio</button><button class="link-back" onclick="hostLogout()">Cerrar sesión</button></div>
+    <h2 id="host-title">🎩 Panel del anfitrión</h2>
+    <p class="hint" id="host-stats"></p>
+    <div class="row-between" style="margin-top:0">
+      <button class="btn btn-green btn-small" onclick="shareWhatsApp()">📲 Compartir enlace</button>
+      <button class="btn btn-secondary btn-small" onclick="copyLink()">🔗 Copiar</button>
+      <button class="btn btn-secondary btn-small" id="btn-reveal" onclick="toggleReveal()">👁 Mostrar</button>
+    </div>
+    <p class="hint">Cada participante entra al enlace, elige su nombre y escribe su código. Usa 📲 en cada fila para enviarle su código por WhatsApp. La lista se actualiza sola.</p>
+    <table id="host-table"></table>
+    <button class="btn btn-secondary" onclick="openAssign()">✏️ Modificar asignaciones</button>
+    <button class="btn btn-secondary" style="background:rgba(230,57,70,0.3)" onclick="deleteRaffle()">🗑 Terminar y borrar sorteo</button>
+  </div>
+
+  <!-- ===== ASIGNACIONES ===== -->
+  <div id="view-assign" class="card view hidden">
+    <div class="topbar"><button class="link-back" onclick="openHost()">← Volver al panel</button></div>
+    <h2>✏️ Revisar asignaciones</h2>
+    <p class="hint">Puedes cambiar <b>algunos o todos</b> los nombres. Nadie se regala a sí mismo ni se repite. Quienes ya jugaron quedan bloqueados.</p>
+    <div id="assign-rows"></div>
+    <p class="error" id="assign-error"></p>
+    <button class="btn btn-primary" onclick="saveAssignments()">💾 Guardar asignaciones</button>
+  </div>
+
+  <!-- ===== LOGIN PARTICIPANTE ===== -->
+  <div id="view-player-login" class="card view hidden">
+    <div class="topbar"><button class="link-back" onclick="goHome()">← Volver</button></div>
+    <h2>🎄 ¿Quién eres?</h2>
+    <p class="hint">Marca tu nombre y escribe tu código de 4 dígitos (te lo da el anfitrión).</p>
+    <div id="player-list"></div>
+    <input type="number" id="player-code" placeholder="Código de 4 dígitos" inputmode="numeric" onkeydown="if(event.key==='Enter')loginPlayer()">
+    <p class="error" id="login-error"></p>
+    <button class="btn btn-green" id="btn-login" onclick="loginPlayer()">🎰 Entrar a jugar</button>
+  </div>
+
+  <!-- ===== TRAGAMONEDAS ===== -->
+  <div id="view-slot" class="card view hidden">
+    <div class="topbar"><button class="link-back" onclick="goHome()">← Salir</button></div>
+    <h2 id="slot-greeting"></h2>
+    <p class="hint" id="slot-status"></p>
+    <div class="machine" id="machine">
+      <div class="machine-title">★ AMIGO SECRETO ★</div>
+      <div class="lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="reels-wrap">
+        <div class="pay-badge" style="left:-9px">LÍNEA<br>PREMIO</div>
+        <div class="pay-badge" style="right:-9px">LÍNEA<br>PREMIO</div>
+        <div class="reels">
+          <div class="reel-window"><div class="reel-strip" id="reel0"></div></div>
+          <div class="reel-window"><div class="reel-strip" id="reel1"></div></div>
+          <div class="reel-window"><div class="reel-strip" id="reel2"></div></div>
+        </div>
+        <div class="mid-band"></div>
+        <div class="payline"></div>
+      </div>
+      <div class="plays-counter" id="plays-counter"></div>
+    </div>
+    <button class="btn btn-primary" id="spin-btn" onclick="spin()">🎰 ¡GIRAR!</button>
+  </div>
+
+  <!-- ===== RESULTADO ===== -->
+  <div id="view-result" class="card view hidden" style="text-align:center">
+    <div class="topbar"><button class="link-back" onclick="goHome()">← Salir</button></div>
+    <h2>🎉 ¡Felicidades!</h2>
+    <p class="hint">Tu amigo secreto es:</p>
+    <div class="jackpot-box" style="margin:16px auto 0; animation:none">
+      <div class="jackpot-title">TU AMIGO SECRETO ES</div>
+      <div class="jackpot-name" id="result-name"></div>
+    </div>
+    <p class="hint" style="margin-top:16px">Guarda este nombre 🎁. Solo tú y el anfitrión lo saben.</p>
+  </div>
+</div>
+
+<div class="overlay" id="jackpot-overlay">
+  <div class="jackpot-box">
+    <div class="jackpot-title">🎰 ¡TU AMIGO SECRETO ES! 🎰</div>
+    <div class="jackpot-name" id="jackpot-name"></div>
+    <button class="btn btn-primary" onclick="closeJackpot()">🎁 Ver mi resultado</button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let hostCode = sessionStorage.getItem('hostCode') || '';
+let pub = null;          // estado público del sorteo
+let hostData = null;     // datos completos (solo anfitrión)
+let session = null;      // participante en sesión
+let hostTimer = null, reveal = false, spinning = false, selectedId = null;
+
+/* ================= UTILIDADES ================= */
+function esc(s) { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; }
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
+function show(id) {
+  if (id !== 'view-host' && hostTimer) { clearInterval(hostTimer); hostTimer = null; }
+  document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+  $(id).classList.remove('hidden');
+  $('jackpot-overlay').classList.remove('show');
+  window.scrollTo(0, 0);
+}
+function showError(id, msg) { const el = $(id); el.textContent = msg; if (msg) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+async function api(path, body, host) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (host) headers['X-Host-Code'] = hostCode;
+  let r;
+  try { r = await fetch(path, { method: body ? 'POST' : 'GET', headers, body: body ? JSON.stringify(body) : undefined }); }
+  catch { throw Object.assign(new Error('Sin conexión. Revisa tu internet.'), { status: 0 }); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(data.error || 'Error inesperado'), { status: r.status });
+  return data;
+}
+const link = () => location.origin + '/';
+
+/* ================= INICIO ================= */
+async function goHome() {
+  show('view-home'); session = null;
+  $('home-body').innerHTML = '<div class="spinner"></div>';
+  try { pub = await api('/api/state'); } catch (e) { $('home-body').innerHTML = `<p class="error">${esc(e.message)}</p><button class="btn btn-secondary" onclick="goHome()">Reintentar</button>`; return; }
+  $('home-body').innerHTML = pub.exists
+    ? `<p class="hint" style="text-align:center">Sorteo: <b>${esc(pub.name)}</b></p>
+       <button class="btn btn-green" onclick="openPlayerLogin()">🎄 Soy participante</button>
+       <button class="btn btn-secondary" onclick="hostEntry()">🎩 Soy anfitrión</button>`
+    : `<p class="hint" style="text-align:center">Todavía no hay un sorteo activo.<br>El anfitrión debe crearlo primero.</p>
+       <button class="btn btn-primary" onclick="hostEntry()">🎩 Soy anfitrión</button>
+       <button class="btn btn-secondary" onclick="goHome()">↻ Actualizar</button>`;
+}
+
+/* ================= ANFITRIÓN ================= */
+function hostEntry() { if (hostCode) openHost(); else { $('host-code').value = ''; $('hostlogin-error').textContent = ''; show('view-hostlogin'); setTimeout(() => $('host-code').focus(), 50); } }
+async function hostLogin() {
+  const code = $('host-code').value.trim();
+  if (!/^\d{6}$/.test(code)) return showError('hostlogin-error', '⚠️ El código debe tener 6 dígitos.');
+  hostCode = code; $('btn-hostlogin').disabled = true;
+  try { await openHost(true); }
+  catch (e) { hostCode = ''; showError('hostlogin-error', '⚠️ ' + e.message); }
+  $('btn-hostlogin').disabled = false;
+}
+function hostLogout() { hostCode = ''; sessionStorage.removeItem('hostCode'); goHome(); }
+
+async function openHost(fromLogin) {
+  try { hostData = await api('/api/host/raffle', null, true); }
+  catch (e) {
+    if (fromLogin) throw e;
+    if (e.status === 401) { hostCode = ''; sessionStorage.removeItem('hostCode'); hostEntry(); return; }
+    toast(e.message); return goHome();
+  }
+  sessionStorage.setItem('hostCode', hostCode);
+  if (!hostData.exists) return openSetup();
+  reveal = false; renderHost(); show('view-host');
+  if (hostTimer) clearInterval(hostTimer);
+  hostTimer = setInterval(async () => {
+    try { hostData = await api('/api/host/raffle', null, true); if (!hostData.exists) return goHome(); renderHost(); } catch {}
+  }, 5000);
+}
+function renderHost() {
+  const ps = hostData.players, done = ps.filter(p => p.won).length;
+  $('host-title').textContent = '🎩 ' + hostData.name;
+  $('host-stats').textContent = `${done} de ${ps.length} ya descubrieron a su amigo secreto`;
+  $('btn-reveal').textContent = reveal ? '🙈 Ocultar' : '👁 Mostrar';
+  $('host-table').innerHTML = `<tr><th>Participante</th><th>Regala a</th><th>Código</th><th></th></tr>` + ps.map(p => `
+    <tr>
+      <td><b>${esc(p.name)}</b><small>${p.won ? '✅ Ya jugó' : (p.plays ? p.plays + ' jugada(s)' : 'Pendiente')}</small></td>
+      <td>${reveal ? esc(p.receiver) : '••••'}</td>
+      <td><span class="code-badge">${reveal ? esc(p.code) : '••••'}</span></td>
+      <td style="white-space:nowrap">
+        <button class="icon-btn" title="Enviar código por WhatsApp" onclick="whatsappPlayer('${esc(p.id)}')">📲</button>
+        ${(p.plays || p.won) ? `<button class="icon-btn" title="Permitir volver a jugar" onclick="resetPlayer('${esc(p.id)}')">↺</button>` : ''}
+      </td>
+    </tr>`).join('');
+}
+function toggleReveal() { reveal = !reveal; renderHost(); }
+async function copyLink() { try { await navigator.clipboard.writeText(link()); toast('Enlace copiado'); } catch { toast(link()); } }
+function shareWhatsApp() {
+  const msg = `🎁 ¡Sorteo de Amigo Secreto! Entra aquí: ${link()}\nElige tu nombre y usa el código personal que te daré para jugar la tragamonedas 🎰`;
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+}
+function whatsappPlayer(id) {
+  const p = hostData.players.find(x => x.id === id);
+  const msg = `Hola ${p.name} 🎁 Entra a ${link()} , elige tu nombre y escribe tu código: ${p.code}\n¡Suerte en la tragamonedas! 🎰`;
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+}
+async function resetPlayer(id) {
+  const p = hostData.players.find(x => x.id === id);
+  if (!confirm(`¿Permitir que ${p.name} vuelva a jugar desde cero?`)) return;
+  try { await api('/api/host/reset-player', { id }, true); hostData = await api('/api/host/raffle', null, true); renderHost(); toast('Listo'); }
+  catch (e) { toast(e.message); }
+}
+async function deleteRaffle() {
+  if (!confirm('¿Seguro que quieres borrar TODO el sorteo? Esta acción no se puede deshacer.')) return;
+  try { await api('/api/host/delete', {}, true); toast('Sorteo eliminado'); goHome(); } catch (e) { toast(e.message); }
+}
+
+/* ----- crear sorteo ----- */
+function addNameInput(v) {
+  const row = document.createElement('div'); row.className = 'name-row';
+  row.innerHTML = `<input type="text" placeholder="Nombre del participante" maxlength="24" value="${esc(v || '')}"><button class="remove-btn" onclick="this.parentElement.remove()">✖</button>`;
+  $('name-inputs').appendChild(row);
+}
+function openSetup() {
+  $('name-inputs').innerHTML = ''; for (let i = 0; i < 5; i++) addNameInput();
+  $('raffle-name').value = ''; $('setup-error').textContent = '';
+  show('view-setup');
+}
+async function createRaffle() {
+  const names = [...document.querySelectorAll('#name-inputs input')].map(i => i.value.trim()).filter(Boolean);
+  $('setup-error').textContent = '';
+  if (names.length < 5) return showError('setup-error', `⚠️ Se necesitan mínimo 5 participantes. Solo has escrito ${names.length}.`);
+  const low = names.map(n => n.toLowerCase());
+  if (new Set(low).size !== low.length) return showError('setup-error', '⚠️ Hay nombres repetidos. Cada nombre debe ser único.');
+  $('btn-create').disabled = true;
+  try { await api('/api/host/create', { name: $('raffle-name').value.trim(), names }, true); await openHost(); }
+  catch (e) { showError('setup-error', '⚠️ ' + e.message); }
+  $('btn-create').disabled = false;
+}
+
+/* ----- modificar asignaciones ----- */
+function openAssign() {
+  const ps = hostData.players, names = ps.map(p => p.name);
+  $('assign-rows').innerHTML = ps.map(p => `
+    <div class="name-row" style="margin:10px 0"><span style="flex:1"><b>${esc(p.name)}</b> regala a →</span>
+      <select data-id="${esc(p.id)}" style="flex:1" ${p.won ? 'disabled' : ''}>${names.filter(n => n !== p.name)
+        .map(n => `<option value="${esc(n)}" ${n === p.receiver ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`).join('');
+  $('assign-error').textContent = '';
+  show('view-assign');
+}
+async function saveAssignments() {
+  const receivers = {}; document.querySelectorAll('#assign-rows select').forEach(s => receivers[s.dataset.id] = s.value);
+  const vals = Object.values(receivers);
+  if (new Set(vals).size !== vals.length) return showError('assign-error', '⚠️ Hay amigos secretos repetidos. Cada nombre solo puede salir una vez.');
+  if (hostData.players.some(p => receivers[p.id] === p.name)) return showError('assign-error', '⚠️ Alguien está asignado a sí mismo.');
+  try { await api('/api/host/assign', { receivers }, true); toast('Asignaciones guardadas'); await openHost(); }
+  catch (e) { showError('assign-error', '⚠️ ' + e.message); }
+}
+
+/* ================= PARTICIPANTE ================= */
+async function openPlayerLogin() {
+  try { pub = await api('/api/state'); } catch (e) { return toast(e.message); }
+  if (!pub.exists) return goHome();
+  selectedId = null;
+  $('player-list').innerHTML = pub.players.map(p => `
+    <div class="player-item" data-id="${esc(p.id)}" onclick="selectPlayer('${esc(p.id)}')">
+      <div class="check"></div><span>${esc(p.name)} ${p.won ? '✅' : ''}</span></div>`).join('');
+  $('player-code').value = ''; $('login-error').textContent = '';
+  show('view-player-login');
+}
+function selectPlayer(id) {
+  document.querySelectorAll('.player-item').forEach(el => { el.classList.remove('selected'); el.querySelector('.check').textContent = ''; });
+  const el = document.querySelector(`.player-item[data-id="${id}"]`); el.classList.add('selected'); el.querySelector('.check').textContent = '✓';
+  selectedId = id;
+}
+async function loginPlayer() {
+  const code = $('player-code').value.trim();
+  if (!selectedId) return showError('login-error', '⚠️ Marca tu nombre primero.');
+  if (!/^\d{4}$/.test(code)) return showError('login-error', '⚠️ El código debe tener 4 dígitos.');
+  $('btn-login').disabled = true;
+  try {
+    const r = await api('/api/player/login', { id: selectedId, code });
+    session = { id: selectedId, code, name: r.name, plays: r.plays, winPlay: r.winPlay, receiver: r.receiver };
+    if (r.won) { paintName($('result-name'), r.receiver); show('view-result'); } else openSlot();
+  } catch (e) { showError('login-error', '⚠️ ' + e.message); }
+  $('btn-login').disabled = false;
+}
+
+/* ================= TRAGAMONEDAS ================= */
+const PAL = ['linear-gradient(135deg,#ff4d6d,#c9184a)', 'linear-gradient(135deg,#ffb703,#fb8500)', 'linear-gradient(135deg,#38b000,#1b7a1b)', 'linear-gradient(135deg,#4cc9f0,#1d6fd8)', 'linear-gradient(135deg,#b25cff,#6a1fc9)', 'linear-gradient(135deg,#ff6fb5,#d6197a)', 'linear-gradient(135deg,#2ec4b6,#0b7a75)', 'linear-gradient(135deg,#f9c80e,#d99a00)', 'linear-gradient(135deg,#ff8a5c,#d9431f)', 'linear-gradient(135deg,#7bd389,#2a9d5c)'];
+const ROW = 86; // debe coincidir con --row en el CSS
+let visible = [[], [], []];
+const allNames = () => pub.players.map(p => p.name);
+const randomName = () => { const n = allNames(); return n[Math.floor(Math.random() * n.length)]; };
+function colorOf(n) { const i = allNames().indexOf(n); return PAL[(i < 0 ? 0 : i) % PAL.length]; }
+function paintName(el, name) { el.textContent = name; el.style.background = colorOf(name); }
+function cellHTML(n) { return `<div class="cell"><span class="${n.length > 9 ? 'l' : ''}" style="background:${colorOf(n)}">${esc(n)}</span></div>`; }
+function setStatic(r, names) { const s = $('reel' + r); visible[r] = names; s.style.transition = 'none'; s.style.transform = 'translateY(0)'; s.innerHTML = names.map(cellHTML).join(''); }
+function randomRow() { let row; do { row = [randomName(), randomName(), randomName()]; } while (row[0] === row[1] && row[1] === row[2]); return row; }
+function updatePlays() { $('plays-counter').textContent = session.plays >= session.winPlay ? '' : `Jugada ${session.plays + 1} de ${session.winPlay}`; }
+
+function openSlot() {
+  $('slot-greeting').textContent = `🎰 ¡Hola, ${session.name}!`;
+  $('slot-status').textContent = 'Alinea 3 nombres iguales en la línea premio para descubrir a tu amigo secreto.';
+  $('machine').classList.remove('winning');
+  const top = randomRow(), mid = randomRow(), bot = randomRow();
+  for (let r = 0; r < 3; r++) setStatic(r, [top[r], mid[r], bot[r]]);
+  updatePlays(); show('view-slot');
+}
+
+async function spin() {
+  if (spinning || !session) return;
+  spinning = true; const btn = $('spin-btn'); btn.disabled = true;
+  let res;
+  try { res = await api('/api/player/spin', { id: session.id, code: session.code }); }
+  catch (e) { toast(e.message); spinning = false; btn.disabled = false; return; }
+  session.plays = res.plays;
+  const isWin = res.win, target = res.receiver;
+  if (isWin) session.receiver = target;
+
+  let mid;
+  if (isWin) mid = [target, target, target];
+  else if (Math.random() < 0.4) {
+    const a = randomName(), others = allNames().filter(n => n !== a);
+    mid = shuffle([a, a, others[Math.floor(Math.random() * others.length)]]);
+  } else mid = randomRow();
+  const top = randomRow(), bot = randomRow();
+
+  const durs = [1.4, 1.9, 2.4];
+  for (let r = 0; r < 3; r++) {
+    const strip = $('reel' + r), final = [top[r], mid[r], bot[r]];
+    const list = [...visible[r], ...Array.from({ length: 16 + r * 6 }, randomName), ...final];
+    strip.style.transition = 'none'; strip.style.transform = 'translateY(0)';
+    strip.innerHTML = list.map(cellHTML).join('');
+    void strip.offsetHeight;
+    strip.style.transition = `transform ${durs[r]}s cubic-bezier(.15,.75,.25,1)`;
+    strip.style.transform = `translateY(-${(list.length - 3) * ROW}px)`;
+    visible[r] = final;
+  }
+
+  setTimeout(() => {
+    spinning = false; btn.disabled = false;
+    if (isWin) {
+      $('machine').classList.add('winning');
+      setTimeout(() => { paintName($('jackpot-name'), target); $('jackpot-overlay').classList.add('show'); launchConfetti(); }, 1100);
+    } else {
+      const left = session.winPlay - session.plays;
+      $('slot-status').textContent = `¡Casi! Te faltan ${left} jugada${left === 1 ? '' : 's'}.`;
+      updatePlays();
+    }
+  }, 2550);
+}
+function closeJackpot() { $('jackpot-overlay').classList.remove('show'); paintName($('result-name'), session.receiver); show('view-result'); }
+function launchConfetti() {
+  const emojis = ['🎉', '🎁', '🎄', '⭐', '❄️', '🎊'];
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement('div'); c.className = 'confetti';
+    c.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    c.style.left = Math.random() * 100 + 'vw'; c.style.animationDuration = (2 + Math.random() * 2.5) + 's';
+    document.body.appendChild(c); setTimeout(() => c.remove(), 5000);
+  }
+}
+
+/* ================= ARRANQUE ================= */
+goHome();
+</script>
+</body>
+</html>
